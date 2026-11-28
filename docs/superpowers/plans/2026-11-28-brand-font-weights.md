@@ -176,7 +176,7 @@ git commit -m "feat(designsystem): load brand fonts in several static weights"
 
 **Interfaces:**
 - Produces: `enum BrandFontWeights` (internal) with:
-  - `static func value(_ weight: Font.Weight) -> Int`. It maps ultraLight→200, thin→100, light→300,
+  - `static func value(_ weight: Font.Weight) -> Int`. It maps ultraLight→100, thin→200, light→300,
     regular→400, medium→500, semibold→600, bold→700, heavy→800, black→900, and any unknown weight→400.
   - `static func nearest(_ requested: Int, in available: Set<Int>) -> Int?`. It implements the
     Design § Fallback rule and returns nil for an empty set.

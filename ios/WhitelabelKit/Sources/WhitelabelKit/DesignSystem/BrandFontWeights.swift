@@ -9,8 +9,8 @@ enum BrandFontWeights {
     /** The CSS weight (100…900) of a SwiftUI weight; an unknown weight counts as regular. */
     static func value(_ weight: Font.Weight) -> Int {
         switch weight {
-        case .ultraLight: return 200
-        case .thin: return 100
+        case .ultraLight: return 100
+        case .thin: return 200
         case .light: return 300
         case .regular: return 400
         case .medium: return 500

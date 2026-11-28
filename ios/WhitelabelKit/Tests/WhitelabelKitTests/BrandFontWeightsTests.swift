@@ -40,6 +40,15 @@ final class BrandFontWeightsTests: XCTestCase {
         XCTAssertEqual(BrandFontWeights.value(.medium), 500)
     }
 
+    /** Apple orders the weights UltraLight < Thin < Light (UIFontDescriptor.h), so the CSS values climb in that order. */
+    func testLightAndHeavyWeightValuesFollowApplesOrder() {
+        XCTAssertEqual(BrandFontWeights.value(.ultraLight), 100)
+        XCTAssertEqual(BrandFontWeights.value(.thin), 200)
+        XCTAssertEqual(BrandFontWeights.value(.light), 300)
+        XCTAssertEqual(BrandFontWeights.value(.heavy), 800)
+        XCTAssertEqual(BrandFontWeights.value(.black), 900)
+    }
+
     func testParseKeepsOnlyHundredSteps() {
         XCTAssertEqual(BrandFontWeights.parse(["400": "A", "650": "B", "x": "C", "1000": "D"]), [400: "A"])
         XCTAssertEqual(BrandFontWeights.parse(nil), [:])
