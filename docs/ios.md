@@ -84,6 +84,13 @@ Kotlin, and the screens are SwiftUI. The Swift half of the foundation lives in `
     Android's `brand_light_*`/`brand_dark_*`, with light and dark appearances.
   - Fonts come by PostScript name from Info.plist `WLBrandDisplayFont`/`WLBrandBodyFont`, listed in
     `UIAppFonts`.
+  - A font in several static weights adds the optional dictionary `WLBrandDisplayFontWeights` /
+    `WLBrandBodyFontWeights`: string keys `"100"` … `"900"` → PostScript name (for example
+    `"600"` → `InstrumentSans-SemiBold`). Every file is still listed in `UIAppFonts`. The
+    `WLBrand…Font` name is the 400 face unless the dictionary has `"400"`. A name that isn't
+    installed is skipped, and each role uses the nearest installed face, by the rule in
+    [branding.md § Fonts](branding.md#several-weights). An exact face is drawn without a synthetic
+    weight. An app without the dictionaries draws its fonts as before.
   - A missing color or font falls back to the system's.
 - **Using them:** apply with `.appStyle(AppStyle(pack:))`; Reduce Motion swaps in the pack's
   reduced motion. Views read `@Environment(\.appStyle)`.

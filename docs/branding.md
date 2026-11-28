@@ -214,8 +214,29 @@ Put `font/brand_display.ttf` (or `.otf`) and `font/brand_body.ttf` in the app's 
 - **Display font:** used for display, headline and title styles.
 - **Body font:** used for body and label styles.
 
-A missing font falls back to the system font. Use fonts whose license allows bundling (OFL fonts
-from Google Fonts are fine), and keep the license file next to `app.properties`.
+A missing font falls back to the system font. An app with one file per font needs no change for
+the weights below.
+
+### Several weights
+
+A font can also come as several static weights. `<font>` is `display` or `body`:
+
+| File in `res/font/` | Registered as |
+|---|---|
+| `brand_<font>.ttf` / `.otf` | weight 400, **only if** no `brand_<font>_400` exists |
+| `brand_<font>_<w>.ttf` / `.otf`, `w` = 100, 200 … 900 | weight `w` |
+
+- Bundle static instances, and name each file by its real weight (Bold is `_700`, SemiBold `_600`).
+- Other names are ignored, for example `brand_display_italic`, which an app loads itself.
+- Each role is drawn with the nearest bundled weight, by CSS rules: for 400, try 500, then lighter,
+  then heavier; for 500, try 400, then lighter, then heavier; below 400, lighter first; above 500,
+  heavier first. Bold is faked only when no face of 600 or more exists.
+- A single variable font file still works, as one face at 400.
+- On iOS, declare the same weights in `Info.plist` (`WLBrandDisplayFontWeights` /
+  `WLBrandBodyFontWeights`, see [ios.md](ios.md)). iOS uses the same matching rule.
+
+Use fonts whose license allows bundling (OFL fonts from Google Fonts are fine), and keep the license
+file next to `app.properties`.
 
 ## Name and splash
 
