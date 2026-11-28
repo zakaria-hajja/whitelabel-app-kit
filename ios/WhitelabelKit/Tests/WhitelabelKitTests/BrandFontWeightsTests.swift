@@ -45,4 +45,36 @@ final class BrandFontWeightsTests: XCTestCase {
         XCTAssertEqual(BrandFontWeights.parse(nil), [:])
         XCTAssertEqual(BrandFontWeights.parse("A"), [:])
     }
+
+    // MARK: BrandFonts.face
+
+    private let all: (String) -> Bool = { _ in true }
+
+    func testFaceUsesTheBaseAs400() {
+        let face = BrandFonts.face(for: 400, base: "Base", weights: [600: "Semi"], installed: all)
+        XCTAssertEqual(face?.name, "Base")
+        XCTAssertEqual(face?.weight, 400)
+    }
+
+    func testExplicit400WinsOverBase() {
+        let face = BrandFonts.face(for: 400, base: "Base", weights: [400: "Reg"], installed: all)
+        XCTAssertEqual(face?.name, "Reg")
+        XCTAssertEqual(face?.weight, 400)
+    }
+
+    func testFacePicksNearestHeavier() {
+        let face = BrandFonts.face(for: 700, base: "Base", weights: [600: "Semi"], installed: all)
+        XCTAssertEqual(face?.name, "Semi")
+        XCTAssertEqual(face?.weight, 600)
+    }
+
+    func testUninstalledNameIsSkipped() {
+        let face = BrandFonts.face(for: 600, base: "Base", weights: [600: "Typo", 700: "Bold"], installed: { ["Bold", "Base"].contains($0) })
+        XCTAssertEqual(face?.name, "Bold")
+        XCTAssertEqual(face?.weight, 700)
+    }
+
+    func testNoInstalledFaceIsNil() {
+        XCTAssertNil(BrandFonts.face(for: 400, base: "Base", weights: [700: "Bold"], installed: { _ in false }))
+    }
 }

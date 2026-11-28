@@ -1,5 +1,6 @@
 import XCTest
 import SwiftUI
+import UIKit
 @testable import WhitelabelKit
 
 /** The Swift packs carry the Kotlin packs' values (core/designsystem StylePack, MotionSpec, Spacing): Kotlin wins. */
@@ -115,6 +116,30 @@ final class StylePackTests: XCTestCase {
         pack.sectionCaptionText = TextSpec(size: 12, weight: .semibold, font: .display)
         let fonts = BrandFonts(displayName: nil, bodyName: nil)
         XCTAssertEqual(AppSectionHeader.captionFont(AppStyle(pack: pack, fonts: fonts)), fonts.display(size: 12, relativeTo: .caption).weight(.semibold))
+    }
+
+    /** An app with no brand fonts keeps today's fonts: the system font with the role's weight. */
+    func testOneFaceTypographyIsUnchanged() {
+        let fonts = BrandFonts(displayName: nil, bodyName: nil)
+        XCTAssertEqual(fonts.body(size: 12, relativeTo: .caption, weight: .semibold), fonts.body(size: 12, relativeTo: .caption).weight(.semibold))
+        XCTAssertEqual(fonts.display(size: 12, relativeTo: .caption, weight: .semibold), fonts.display(size: 12, relativeTo: .caption).weight(.semibold))
+    }
+
+    /** An app with one installed face per font (Munch, Tend) keeps today's expression at every weight, 400 included. */
+    func testOneCustomFaceKeepsTodaysExpression() throws {
+        try XCTSkipUnless(UIFont(name: "HelveticaNeue", size: 12) != nil)
+        let fonts = BrandFonts(displayName: "HelveticaNeue", bodyName: "HelveticaNeue")
+        for weight in [Font.Weight.regular, .medium, .semibold, .bold] {
+            XCTAssertEqual(fonts.body(size: 16, relativeTo: .body, weight: weight), Font.custom("HelveticaNeue", size: 16, relativeTo: .body).weight(weight))
+            XCTAssertEqual(fonts.display(size: 16, relativeTo: .body, weight: weight), Font.custom("HelveticaNeue", size: 16, relativeTo: .body).weight(weight))
+        }
+    }
+
+    func testExactFaceIsUsedWithoutSyntheticWeight() throws {
+        try XCTSkipUnless(UIFont(name: "HelveticaNeue-Bold", size: 12) != nil)
+        let fonts = BrandFonts(displayName: nil, bodyName: "HelveticaNeue", bodyWeights: [700: "HelveticaNeue-Bold"])
+        XCTAssertEqual(fonts.body(size: 16, relativeTo: .body, weight: .bold), Font.custom("HelveticaNeue-Bold", size: 16, relativeTo: .body))
+        XCTAssertEqual(fonts.body(size: 16, relativeTo: .body, weight: .semibold), Font.custom("HelveticaNeue-Bold", size: 16, relativeTo: .body).weight(.semibold))
     }
 }
 
