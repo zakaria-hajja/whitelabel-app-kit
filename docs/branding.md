@@ -233,8 +233,10 @@ A font can also come as several static weights. `<font>` is `display` or `body`:
   heavier first. Bold is faked only when no face of 600 or more exists.
 - A single variable font file still works, as one face at 400.
 - On iOS, declare the same weights in `Info.plist` (`WLBrandDisplayFontWeights` /
-  `WLBrandBodyFontWeights`, see [ios.md](ios.md)). iOS uses the same matching rule. Use fonts whose license allows bundling (OFL fonts
-from Google Fonts are fine), and keep the license file next to `app.properties`.
+  `WLBrandBodyFontWeights`, see [ios.md](ios.md)). iOS uses the same matching rule.
+
+Use fonts whose license allows bundling (OFL fonts from Google Fonts are fine), and keep the license
+file next to `app.properties`.
 
 ## Name and splash
 
