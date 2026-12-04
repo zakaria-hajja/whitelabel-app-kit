@@ -36,6 +36,7 @@ class TabRootTest {
 
     private lateinit var navigator: AppNavigator
     private lateinit var navController: NavHostController
+    private val screenViews = mutableListOf<String>()
 
     private val one = FeatureEntry(
         id = "one",
@@ -65,6 +66,7 @@ class TabRootTest {
                     visibleTabs = definition.tabs,
                     deepLinkScheme = "test",
                     navController = navController,
+                    onScreenView = { screenViews += it },
                 )
             }
         }
@@ -93,6 +95,34 @@ class TabRootTest {
 
         rule.onNodeWithText("Screen one").assertIsDisplayed()
         assertThat(stack()).containsExactly(OneRoute::class)
+    }
+
+    /** The shell's screen_view reports what the user sees. */
+    @Test
+    fun screenViews_sameTabWithoutSavedStack_reportOnlyTheRoot() {
+        show(one)
+        go { navigate(OneDetailRoute) }
+        rule.runOnIdle { screenViews.clear() }
+
+        go { toTabRoot(OneRoute) }
+
+        assertThat(rule.runOnIdle { screenViews.toList() }).containsExactly("OneRoute")
+    }
+
+    /**
+     * Known limitation: from another tab, a target tab with a saved stack is restored before it is
+     * popped, so its top screen is reported once on the way.
+     */
+    @Test
+    fun screenViews_fromAnotherTabWithSavedStack_reportTheRestoredScreenOnTheWay() {
+        show(one, two)
+        go { navigate(OneDetailRoute) }
+        go { toTab(TwoRoute) }
+        rule.runOnIdle { screenViews.clear() }
+
+        go { toTabRoot(OneRoute) }
+
+        assertThat(rule.runOnIdle { screenViews.toList() }).containsExactly("OneDetailRoute", "OneRoute")
     }
 
     /** Upkeep's notification tap: back, then the root, from two screens pushed on its only tab. */

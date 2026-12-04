@@ -108,7 +108,7 @@ internal fun ShellNavHost(
     val navigator = remember(navController, uriHandler, visibleTabs) {
         object : AppNavigator {
             override fun toTab(route: Any) = navController.navigateToTab(route)
-            override fun toTabRoot(route: Any) = navController.navigateToTabRoot(route)
+            override fun toTabRoot(route: Any) = navController.navigateToTabRoot(route, visibleTabs)
             override fun canOpenTab(route: Any) = visibleTabs.any { it.route == route }
             override fun navigate(route: Any) = navController.navigate(route)
             override fun back() {
@@ -285,12 +285,19 @@ private fun NavHostController.navigateToTab(route: Any) {
 }
 
 /**
- * Switches as [navigateToTab] does, so the tab being left keeps its stack, then pops the target tab
- * to its root without saving. Restoring first is what removes the tab's saved stack: Navigation
- * drops saved state once it restores it, and `clearBackStack` can't be used here because it pops the
- * route itself when the route is on the back stack (always so for the start tab).
+ * Shows the tab whose root is [route] at its root and drops its saved stack.
+ *
+ * On the current tab, it first pops to the root, so no pushed screen is restored (and reported as a
+ * screen view) on the way. Then it switches as [navigateToTab] does, so a tab being left keeps its
+ * stack, and pops the target to its root without saving. Restoring is what removes a saved stack:
+ * Navigation drops saved state once it restores it. `clearBackStack` can't be used, because it pops
+ * the route itself when the route is on the back stack (always so for the start tab). From another
+ * tab, a target with a saved stack is restored then popped in one frame: nothing shows it, but its top
+ * screen is reported once to the destination listeners (a `screen_view`).
  */
-private fun NavHostController.navigateToTabRoot(route: Any) {
+private fun NavHostController.navigateToTabRoot(route: Any, tabs: List<Tab>) {
+    val currentTab = currentBackStack.value.lastOrNull { entry -> tabs.any { entry.destination.hasRoute(it.route::class) } }
+    if (currentTab?.destination?.hasRoute(route::class) == true) popBackStack(route, inclusive = false, saveState = false)
     navigateToTab(route)
     popBackStack(route, inclusive = false, saveState = false)
 }
