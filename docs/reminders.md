@@ -133,6 +133,10 @@ With a `deepLink`, a tap opens it as an `ACTION_VIEW` intent limited to the app'
 the app's deep-link handling routes it (see the shell's deep-link scheme). Without one, a tap
 opens the app. The notification disappears when tapped.
 
+To land on a tab's root whatever screen is open (a pushed screen included), handle the link with
+`AppNavigator.toTabRoot(route)` (iOS: `Navigator.openTabAtRoot(_:)`). `toTab` / `openTab` bring the
+tab back as it was left, so a pushed screen stays.
+
 ## iOS
 
 The same `Reminders` API and engine, on `UNUserNotificationCenter`. Add `iosRemindersModule()` to
