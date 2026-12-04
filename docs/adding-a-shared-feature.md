@@ -73,7 +73,11 @@ fun AppDefinitionBuilder.settings(options: SettingsOptions = SettingsOptions()) 
   `BuildConfig`, and never compare application IDs or names.
 - **Navigation:** `routes` receives a `FeatureScope`.
   - within the feature, use the routes it registers;
-  - to go elsewhere, call `scope.navigator` (`toTab`, `canOpenTab`, `navigate`, `back`, `openUrl`);
+  - to go elsewhere, call `scope.navigator` (`toTab`, `toTabRoot`, `canOpenTab`, `navigate`, `back`, `openUrl`);
+  - `toTab(route)` brings a tab back with its stack as it was left (as tapping the bottom bar);
+    `toTabRoot(route)` shows the tab's root and drops its stack, even when it's the current tab with
+    screens pushed (for a tapped notification). Both keep the stack of the tab being left. iOS has
+    the same pair on `Navigator`: `openTab(_:)` and `openTabAtRoot(_:)`;
   - to accept deep links, build them from `scope.deepLinkScheme`
     (`navDeepLink<DetailRoute>(basePath = "${scope.deepLinkScheme}://detail")`), never from a
     literal scheme;
