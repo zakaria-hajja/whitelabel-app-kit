@@ -54,6 +54,9 @@ release-only. The release check isn't required, so read its result before mergin
   that a release dex has no AdMob SDK unless `ads.enabled=true`.
 - Swift: `WhitelabelAdsTests` (a non-hosted bundle in showcase's project) and WhitelabelKit's
   `AdBannerTests`.
+- Native ad clicks: `NativeAdTemplateTests.testOnlyTheRegisteredAssetViewsTakeATouch` (Swift) and the
+  device test `NativeAdTouchFrameTest` (`:core:ads:google`) check that blank space inside the card
+  takes no touch and the asset views still do.
 - Real banners, consent and ATT are manual:
   [the ads checklist](superpowers/checklists/2026-11-12-ads-manual.md).
 

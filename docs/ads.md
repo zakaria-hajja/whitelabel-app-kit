@@ -190,7 +190,10 @@ advertiser beside it; the top-right 24×24 corner is left to the SDK's AdChoices
 Then the headline (2 lines), body (2 lines), the advertiser's icon (40, square) and an outlined CTA
 (`outline` border, `primary` text, 1 line). Text is shown as the ad gives it and only truncated with
 an ellipsis. Missing optional assets leave no gap; an ad without a headline or media is not shown.
-Only the asset views open the ad: no click, swipe or long-press on the card.
+Only the asset views open the ad: no click, swipe or long-press on the card. Google's SDK also
+listens for clicks on the whole ad view, so the template drops a touch on the card's blank space
+(iOS `OrderedNativeAdView.hitTest`, Android `NativeAdTouchFrame`); the AdChoices icon and the media's
+own controls keep their touches.
 
 **What an app may theme:** only its tokens: `colorScheme` / `style.colors` (`surface`, `onSurface`,
 `onSurfaceVariant`, `outline`, `outlineVariant`, `primary`), its type roles and fonts
