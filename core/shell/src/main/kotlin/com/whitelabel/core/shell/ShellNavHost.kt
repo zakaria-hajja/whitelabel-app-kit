@@ -108,6 +108,7 @@ internal fun ShellNavHost(
     val navigator = remember(navController, uriHandler, visibleTabs) {
         object : AppNavigator {
             override fun toTab(route: Any) = navController.navigateToTab(route)
+            override fun toTabRoot(route: Any) = navController.navigateToTabRoot(route)
             override fun canOpenTab(route: Any) = visibleTabs.any { it.route == route }
             override fun navigate(route: Any) = navController.navigate(route)
             override fun back() {
@@ -281,4 +282,15 @@ private fun NavHostController.navigateToTab(route: Any) {
         launchSingleTop = true
         restoreState = true
     }
+}
+
+/**
+ * Switches as [navigateToTab] does, so the tab being left keeps its stack, then pops the target tab
+ * to its root without saving. Restoring first is what removes the tab's saved stack: Navigation
+ * drops saved state once it restores it, and `clearBackStack` can't be used here because it pops the
+ * route itself when the route is on the back stack (always so for the start tab).
+ */
+private fun NavHostController.navigateToTabRoot(route: Any) {
+    navigateToTab(route)
+    popBackStack(route, inclusive = false, saveState = false)
 }
