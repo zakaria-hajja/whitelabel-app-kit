@@ -16,7 +16,8 @@
 
 // Copied from https://github.com/googleads/googleads-mobile-android-examples/blob/eac5db1a64ff2858676c98889c275cef926e3ab6/kotlin/advanced/JetpackComposeDemo/app/src/main/java/com/google/android/gms/example/jetpackcomposedemo/formats/compose_utils/NativeAdView.kt
 // at eac5db1a64ff2858676c98889c275cef926e3ab6; changed: package, internal visibility, and the unused wrappers
-// (AdChoices, price, star rating, store, attribution, button) removed. The template draws its own chip and CTA.
+// (AdChoices, price, star rating, store, attribution, button) removed, and the NativeAdView placed in a
+// NativeAdTouchFrame. The template draws its own chip and CTA.
 // Licence text and notice: THIRD_PARTY_NOTICES.md and third_party/googleads-mobile-android-examples/LICENSE.
 
 package com.whitelabel.core.ads.google.compose
@@ -67,18 +68,22 @@ internal fun NativeAdView(
               ViewGroup.LayoutParams.MATCH_PARENT,
             )
         }
-      NativeAdView(context).apply {
-        layoutParams =
-          ViewGroup.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.MATCH_PARENT,
-          )
-        addView(composeView)
-        nativeAdViewRef.value = this
-      }
+      val adView =
+        NativeAdView(context).apply {
+          layoutParams =
+            ViewGroup.LayoutParams(
+              ViewGroup.LayoutParams.MATCH_PARENT,
+              ViewGroup.LayoutParams.MATCH_PARENT,
+            )
+          addView(composeView)
+          nativeAdViewRef.value = this
+        }
+      // Only the asset views may open the ad: the frame drops a touch on the card's blank space.
+      NativeAdTouchFrame(context, adView)
     },
     modifier = modifier,
-    update = { view ->
+    update = { frame ->
+      val view = frame.adView
       val composeView = view.getChildAt(0) as? ComposeView
       composeView?.setContent {
         // Set `nativeAdView` as the current LocalNativeAdView so that
