@@ -180,6 +180,48 @@ enum NativeAdTemplate {
         icon.accessibilityLabel = [advertiser, headline].compactMap { $0 }.first { !$0.isEmpty }
     }
 
+    /**
+     * Places the template's four blocks in [card]: the [header] (with the [chip]) at the top, the
+     * [media] square under it on the left, the [column] (headline, body) beside it and the [bottom]
+     * row (icon, CTA) on the media's bottom edge. The containers take no touches, so a touch on their
+     * empty parts reaches the card, which drops it ([OrderedNativeAdView]).
+     */
+    @MainActor static func layout(card: UIView, header: UIView, chip: UIView, media: UIView, column: UIView, bottom: UIView) {
+        for view in [header, media, column, bottom] as [UIView] {
+            view.translatesAutoresizingMaskIntoConstraints = false
+            card.addSubview(view)
+        }
+        for container in [header, chip, column, bottom] { container.isUserInteractionEnabled = false }
+        let padding = Spacing.md
+        NSLayoutConstraint.activate([
+            header.topAnchor.constraint(equalTo: card.topAnchor, constant: padding),
+            header.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: padding),
+            header.trailingAnchor.constraint(lessThanOrEqualTo: card.trailingAnchor, constant: -(padding + NativeAdTemplate.adChoicesInset)),
+            header.heightAnchor.constraint(greaterThanOrEqualToConstant: 24),
+            chip.widthAnchor.constraint(greaterThanOrEqualToConstant: NativeAdTemplate.badgeMinSize),
+            chip.heightAnchor.constraint(greaterThanOrEqualToConstant: NativeAdTemplate.badgeMinSize),
+
+            media.topAnchor.constraint(equalTo: header.bottomAnchor, constant: Spacing.sm),
+            media.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: padding),
+            media.widthAnchor.constraint(equalToConstant: NativeAdTemplate.mediaSize),
+            media.heightAnchor.constraint(equalToConstant: NativeAdTemplate.mediaSize),
+
+            column.topAnchor.constraint(equalTo: media.topAnchor),
+            column.leadingAnchor.constraint(equalTo: media.trailingAnchor, constant: Spacing.md),
+            column.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -padding),
+
+            bottom.leadingAnchor.constraint(equalTo: column.leadingAnchor),
+            bottom.trailingAnchor.constraint(lessThanOrEqualTo: card.trailingAnchor, constant: -padding),
+            bottom.bottomAnchor.constraint(greaterThanOrEqualTo: media.bottomAnchor),
+            bottom.bottomAnchor.constraint(lessThanOrEqualTo: card.bottomAnchor, constant: -padding),
+            bottom.topAnchor.constraint(greaterThanOrEqualTo: column.bottomAnchor, constant: Spacing.xs),
+        ])
+        // The bottom row sits on the media's bottom edge unless larger text pushes it down.
+        let onMediaEdge = bottom.bottomAnchor.constraint(equalTo: media.bottomAnchor)
+        onMediaEdge.priority = .defaultHigh
+        onMediaEdge.isActive = true
+    }
+
     /** Whether the template can draw an ad: it needs a headline and media (the SDK's required assets). */
     static func isRenderable(headline: String?, hasMedia: Bool) -> Bool {
         !(headline ?? "").isEmpty && hasMedia
@@ -190,9 +232,29 @@ enum NativeAdTemplate {
  * The card's `NativeAdView`: VoiceOver reads [leading] first, then everything else
  * ([NativeAdTemplate.accessibilityOrder]). Computed each time VoiceOver asks, so the AdChoices view
  * the SDK inserts when the ad is set is always included.
+ *
+ * Only the registered asset views open the ad. The SDK takes clicks with a tap recognizer on this
+ * view and turns touches off on the text and image assets, so every touch inside the card would
+ * reach it and count as a click, blank space included. [hitTest] keeps a touch only on an asset
+ * view, or on a subview that takes touches itself (the media's controls, the SDK's AdChoices).
+ * Anything else falls through to what lies under the card (the list scrolls as before).
  */
 final class OrderedNativeAdView: NativeAdView {
     var leading: [UIView] = []
+
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        guard let hit = super.hitTest(point, with: event) else { return nil }
+        return hit !== self || isOnAsset(point) ? hit : nil
+    }
+
+    /** Whether [point] (in this view) lies on a visible registered asset view. */
+    private func isOnAsset(_ point: CGPoint) -> Bool {
+        let assets: [UIView?] = [headlineView, bodyView, advertiserView, iconView, callToActionView, mediaView, imageView, priceView, storeView, starRatingView]
+        return assets.contains { asset in
+            guard let asset, !asset.isHidden, asset.isDescendant(of: self) else { return false }
+            return asset.point(inside: convert(point, to: asset), with: nil)
+        }
+    }
 
     override var accessibilityElements: [Any]? {
         get { NativeAdTemplate.accessibilityOrder(in: self, leading: leading) }
@@ -218,8 +280,8 @@ private struct NativeAdTemplateView: UIViewRepresentable {
  * Builds the fixed list-item template for one ad: a bordered `surface` card with the "Ad" chip
  * top-left, the advertiser beside it, the media (fit, never cropped) on the left, then the headline,
  * body, icon and an outlined CTA. Themed only by the style's tokens. Only the registered asset views
- * open the ad: the container has no gesture, and the CTA doesn't take touches (the SDK handles the
- * click on the asset view). Text is never rewritten, only truncated. The top-right
+ * open the ad: the card drops touches on blank space ([OrderedNativeAdView]), the containers take
+ * none, and the CTA doesn't take touches either (the SDK's recognizer on the card handles the click). Text is never rewritten, only truncated. The top-right
  * [NativeAdTemplate.adChoicesInset] square is left to the SDK's AdChoices icon, and the card doesn't
  * clip, so the icon is never cut.
  */
@@ -308,38 +370,7 @@ private struct NativeAdViewBuilder {
             ctaText = text
         }
 
-        for view in [header, media, column, bottom] as [UIView] {
-            view.translatesAutoresizingMaskIntoConstraints = false
-            card.addSubview(view)
-        }
-        let padding = Spacing.md
-        NSLayoutConstraint.activate([
-            header.topAnchor.constraint(equalTo: card.topAnchor, constant: padding),
-            header.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: padding),
-            header.trailingAnchor.constraint(lessThanOrEqualTo: card.trailingAnchor, constant: -(padding + NativeAdTemplate.adChoicesInset)),
-            header.heightAnchor.constraint(greaterThanOrEqualToConstant: 24),
-            chip.widthAnchor.constraint(greaterThanOrEqualToConstant: NativeAdTemplate.badgeMinSize),
-            chip.heightAnchor.constraint(greaterThanOrEqualToConstant: NativeAdTemplate.badgeMinSize),
-
-            media.topAnchor.constraint(equalTo: header.bottomAnchor, constant: Spacing.sm),
-            media.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: padding),
-            media.widthAnchor.constraint(equalToConstant: NativeAdTemplate.mediaSize),
-            media.heightAnchor.constraint(equalToConstant: NativeAdTemplate.mediaSize),
-
-            column.topAnchor.constraint(equalTo: media.topAnchor),
-            column.leadingAnchor.constraint(equalTo: media.trailingAnchor, constant: Spacing.md),
-            column.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -padding),
-
-            bottom.leadingAnchor.constraint(equalTo: column.leadingAnchor),
-            bottom.trailingAnchor.constraint(lessThanOrEqualTo: card.trailingAnchor, constant: -padding),
-            bottom.bottomAnchor.constraint(greaterThanOrEqualTo: media.bottomAnchor),
-            bottom.bottomAnchor.constraint(lessThanOrEqualTo: card.bottomAnchor, constant: -padding),
-            bottom.topAnchor.constraint(greaterThanOrEqualTo: column.bottomAnchor, constant: Spacing.xs),
-        ])
-        // The bottom row sits on the media's bottom edge unless larger text pushes it down.
-        let onMediaEdge = bottom.bottomAnchor.constraint(equalTo: media.bottomAnchor)
-        onMediaEdge.priority = .defaultHigh
-        onMediaEdge.isActive = true
+        NativeAdTemplate.layout(card: card, header: header, chip: chip, media: media, column: column, bottom: bottom)
 
         // Layer colors don't follow light/dark by themselves.
         let ctaView = card.callToActionView
