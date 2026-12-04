@@ -37,6 +37,17 @@ public final class Navigator {
         selectedTab = route
     }
 
+    /**
+     * Switches to the tab with root [route], if it is visible, at its root: its stack is cleared, so a
+     * later `openTab` doesn't bring it back. Other tabs keep theirs. For a tapped notification, as
+     * Android's `toTabRoot`.
+     */
+    public func openTabAtRoot(_ route: String) {
+        guard canOpenTab(route) else { return }
+        selectedTab = route
+        paths[route] = []
+    }
+
     /** Goes back one screen. */
     public func pop() {
         if isGateShowing {

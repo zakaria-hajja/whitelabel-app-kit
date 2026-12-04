@@ -155,7 +155,10 @@ An app's `@main` is a few lines, the Swift twin of Android's `appDefinition { }`
   dropped. A gate's link (reset password) opens on the gate's own stack.
 - **`Navigator`** (`@Environment(Navigator.self)`): the selected tab, each tab's stack and the
   gate's stack. A screen calls `push(Destination(route, args:))` to open another screen. With a
-  gate, signing in or out resets it, so the next user starts clean.
+  gate, signing in or out resets it, so the next user starts clean. `openTab(_:)` selects a visible
+  tab with its stack as it was left (Android's `toTab`); `openTabAtRoot(_:)` selects it at its root
+  and clears its stack, even when it's the selected tab (Android's `toTabRoot`, for a tapped
+  notification). Other tabs keep their stacks.
 - **`messageBanner(state.message) { send(OnMessageShown) }`**: a ViewModel's one-off message at the
   bottom for 4 s (Android's short snackbar). A newer message replaces it. Leaving the screen while
   it shows hides it and reports it shown; one that arrives while the screen is away waits for it.

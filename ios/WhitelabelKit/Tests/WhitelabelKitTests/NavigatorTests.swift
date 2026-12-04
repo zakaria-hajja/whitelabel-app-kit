@@ -69,3 +69,51 @@ final class TabShortcutTests: XCTestCase {
         XCTAssertEqual(navigator.paths["settings"], [Destination("settings/x")])
     }
 }
+
+/** A tapped notification lands on a tab's root, whatever screen was pushed (Android's `toTabRoot`). */
+@MainActor
+final class TabRootTests: XCTestCase {
+    private let navigator = Navigator()
+
+    override func setUp() async throws {
+        navigator.visibleTabs = ["home", "settings"]
+    }
+
+    func testPopsThePushedScreenOfTheSelectedTab() {
+        navigator.selectedTab = "home"
+        navigator.paths["home"] = [Destination("home/item"), Destination("home/packs")]
+        navigator.openTabAtRoot("home")
+        XCTAssertEqual(navigator.selectedTab, "home")
+        XCTAssertEqual(navigator.paths["home"] ?? [], [])
+    }
+
+    func testSwitchesFromAnotherTabToTheRootKeepingTheOtherTabsStack() {
+        navigator.selectedTab = "settings"
+        navigator.paths["home"] = [Destination("home/item")]
+        navigator.paths["settings"] = [Destination("settings/x")]
+        navigator.openTabAtRoot("home")
+        XCTAssertEqual(navigator.selectedTab, "home")
+        XCTAssertEqual(navigator.paths["home"] ?? [], [])
+        XCTAssertEqual(navigator.paths["settings"], [Destination("settings/x")])
+    }
+
+    func testALaterOpenTabDoesNotBringTheClearedStackBack() {
+        navigator.selectedTab = "home"
+        navigator.paths["home"] = [Destination("home/item")]
+        navigator.openTabAtRoot("home")
+        navigator.openTab("settings")
+        navigator.openTab("home")
+        XCTAssertEqual(navigator.selectedTab, "home")
+        XCTAssertEqual(navigator.paths["home"] ?? [], [])
+    }
+
+    func testIgnoresATabThatIsNotVisible() {
+        navigator.selectedTab = "home"
+        navigator.paths["home"] = [Destination("home/item")]
+        navigator.paths["catalog"] = [Destination("catalog/detail")]
+        navigator.openTabAtRoot("catalog")
+        XCTAssertEqual(navigator.selectedTab, "home")
+        XCTAssertEqual(navigator.paths["home"], [Destination("home/item")])
+        XCTAssertEqual(navigator.paths["catalog"], [Destination("catalog/detail")])
+    }
+}
