@@ -296,8 +296,14 @@ private fun NavHostController.navigateToTab(route: Any) {
  * screen is reported once to the destination listeners (a `screen_view`).
  */
 private fun NavHostController.navigateToTabRoot(route: Any, tabs: List<Tab>) {
-    val currentTab = currentBackStack.value.lastOrNull { entry -> tabs.any { entry.destination.hasRoute(it.route::class) } }
-    if (currentTab?.destination?.hasRoute(route::class) == true) popBackStack(route, inclusive = false, saveState = false)
+    // A tab switch pops to the start tab, so the start tab is current unless another tab sits above it.
+    val start = graph.findStartDestination()
+    val onCurrentTab = isOnBackStack(route) && tabs.none { tab ->
+        tab.route != route && !start.hasRoute(tab.route::class) && isOnBackStack(tab.route)
+    }
+    if (onCurrentTab) popBackStack(route, inclusive = false, saveState = false)
     navigateToTab(route)
     popBackStack(route, inclusive = false, saveState = false)
 }
+
+private fun NavHostController.isOnBackStack(route: Any): Boolean = runCatching { getBackStackEntry(route) }.isSuccess
