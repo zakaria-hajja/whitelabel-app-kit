@@ -7,7 +7,7 @@ import WhitelabelKit
 /**
  * Google Mobile Ads native ads ("Native advanced") for the kit's `NativeAdItem`, the twin of
  * Android's `GoogleNativeAdHost`. The SDK starts on the first ad the rules let load, as for banners.
- * Every request follows [policy] (`ads.nonPersonalized`). AdChoices sits in the top-right corner,
+ * Every request follows [policy] (`ads.ios.nonPersonalized`, else `ads.nonPersonalized`). AdChoices sits in the top-right corner,
  * and video starts muted with the SDK's own controls. An ad without a headline or media is a silent
  * failed load.
  */

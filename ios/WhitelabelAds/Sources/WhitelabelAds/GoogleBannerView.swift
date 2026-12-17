@@ -7,7 +7,7 @@ import WhitelabelKit
  * Google Mobile Ads banners for the kit's `AdBanner`: a large anchored adaptive banner for the
  * available width. The SDK starts on the first banner the rules let load (consent is resolved by
  * then), never at app startup. `MobileAds.shared.start` doesn't throw today, so `StartOnce`'s retry
- * only matters if a start ever can fail. Every request follows [policy] (`ads.nonPersonalized`).
+ * only matters if a start ever can fail. Every request follows [policy] (`ads.ios.nonPersonalized`, else `ads.nonPersonalized`).
  */
 struct GoogleBannerHost: BannerHost {
     let policy: AdRequestPolicy

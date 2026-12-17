@@ -9,7 +9,7 @@ import WhitelabelKit
  * `WL_ADS` (`WLAds` in Info.plist):
  * - `on`: hands the shared graph the UMP consent port and the tracking prompt (ATT when
  *   `ads.ios.requestTracking` is on, `WLAdsTracking` yes; otherwise none) and registers Google's
- *   banner and native ad hosts, whose requests carry `npa=1` with `ads.nonPersonalized` (`WLAdsNonPersonalized` yes).
+ *   banner and native ad hosts, whose requests carry `npa=1` with iOS's non-personalized setting (`WLAdsNonPersonalized` yes).
  *   The SDK itself starts lazily, on the first banner or native ad the rules let load. The app's
  *   Info.plist must carry the AdMob app ID (`GADApplicationIdentifier`), and with tracking on the
  *   prompt's text (the WhitelabelAdsApp template adds it), or the app stops at launch.
@@ -35,7 +35,7 @@ public struct AdsService: AppService {
         NativeAds.register(GoogleNativeAdHost(policy: Self.requestPolicy(info)))
     }
 
-    /** `WLAdsNonPersonalized` (`$(WL_ADS_NON_PERSONALIZED)`, from `ads.nonPersonalized`) is `yes` only with ads on and the setting true. */
+    /** `WLAdsNonPersonalized` (`$(WL_ADS_NON_PERSONALIZED)`, from `ads.ios.nonPersonalized`, else `ads.nonPersonalized`) is `yes` only with ads on and the setting true. */
     static func requestPolicy(_ info: [String: Any]) -> AdRequestPolicy {
         AdRequestPolicy(nonPersonalized: (info["WLAdsNonPersonalized"] as? String) == "yes")
     }
