@@ -38,7 +38,7 @@ draw the ads; none of them imports the ads SDK.
 | `ads.android.banner.<placement>` | `ca-app-pub-<16 digits>/<10 digits>` | The real AdMob banner unit for that placement on Android |
 | `ads.ios.banner.<placement>` | same | The same on iOS |
 | `ads.android.native.<placement>`, `ads.ios.native.<placement>` | same | The real AdMob **Native advanced** unit for a native placement (see "Native ads") |
-| `ads.nonPersonalized` | `false` (default) or `true` | Every ad request asks for a non-personalized ad, on both platforms (see "Non-personalized ads") |
+| `ads.nonPersonalized` | `false` (default) or `true` | Every ad request asks for a non-personalized ad, on both platforms unless a platform key overrides it (see "Non-personalized ads") |
 | `ads.android.nonPersonalized`, `ads.ios.nonPersonalized` | `false` or `true` | Optional. Overrides `ads.nonPersonalized` for that platform only (see "Non-personalized ads") |
 | `ads.ios.requestTracking` | `false` (default) or `true` | Ask for App Tracking Transparency (see below) |
 | `ads.ios.trackingMessage` | text | The ATT prompt's explanation. Required with `requestTracking=true`; must not contain `$(` or `${` |
@@ -314,6 +314,12 @@ ads.android.nonPersonalized=false
   still gathered (UMP's storage and measurement choices still apply), and Google still uses the
   request for frequency capping, fraud prevention and measurement. Sensitive ad categories and the
   maximum content rating are AdMob console settings, not code.
+- It doesn't stop the SDK sending data: the IP address, device and app identifiers and app and ad
+  interaction data still go to Google, and on iOS the IDFA is still read where ATT allows it
+  (`ads.ios.requestTracking=true` and the user agrees). The Google Mobile Ads SDK's own privacy
+  manifest still declares Device ID as used for tracking, whatever this switch says. How the app
+  answers the stores' tracking and data questions is the app's own decision; this switch is one input
+  to it.
 - Analytics user properties never carry health data ([firebase.md](firebase.md)), with or without
   this switch.
 
