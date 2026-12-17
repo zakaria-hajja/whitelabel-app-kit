@@ -20,7 +20,7 @@ import kotlinx.coroutines.launch
 
 /**
  * Google Mobile Ads native ads ("Native advanced") for the list-item template. The SDK starts on the
- * first ad the rules let load, as for banners. Every request follows [request] (`ads.nonPersonalized`).
+ * first ad the rules let load, as for banners. Every request follows [request] (`ads.android.nonPersonalized`, else `ads.nonPersonalized`).
  * AdChoices sits in the top-right corner, and video starts muted with the SDK's own controls.
  */
 internal class GoogleNativeAdHost(val request: AdRequestPolicy) : NativeAdHost {

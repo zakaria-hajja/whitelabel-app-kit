@@ -184,11 +184,18 @@ class IosConfigTest {
     }
 
     @Test fun `the non-personalized setting is published only where ads are on`() {
-        val config = app().copy(ads = ServiceMode.DEBUG, adsNonPersonalized = true)
+        val config = app().copy(ads = ServiceMode.DEBUG, adsIosNonPersonalized = true)
         assertThat(iosXcconfig(config, "debug")).contains("WL_ADS_NON_PERSONALIZED = yes\n")
         assertThat(iosXcconfig(config, "release")).contains("WL_ADS_NON_PERSONALIZED = no\n")
         assertThat(iosXcconfig(app().copy(ads = ServiceMode.DEBUG), "debug")).contains("WL_ADS_NON_PERSONALIZED = no\n")
         assertThat(iosXcconfig(app(), "debug")).contains("WL_ADS_NON_PERSONALIZED = no\n")
+    }
+
+    @Test fun `the xcconfig follows the iOS non-personalized setting, not Android's`() {
+        val androidOnly = app().copy(ads = ServiceMode.DEBUG, adsAndroidNonPersonalized = true)
+        assertThat(iosXcconfig(androidOnly, "debug")).contains("WL_ADS_NON_PERSONALIZED = no\n")
+        val iosOnly = app().copy(ads = ServiceMode.DEBUG, adsIosNonPersonalized = true)
+        assertThat(iosXcconfig(iosOnly, "debug")).contains("WL_ADS_NON_PERSONALIZED = yes\n")
     }
 
     @Test fun `ads in debug mode is off in release, with no tracking and no message`() {

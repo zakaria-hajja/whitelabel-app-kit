@@ -39,7 +39,7 @@ import kotlinx.coroutines.withContext
 /**
  * Google Mobile Ads banners: an adaptive anchored [AdView] for the available width. The SDK starts
  * on the first banner the rules let load (consent is resolved by then), never at app startup. Every
- * request follows [request] (`ads.nonPersonalized`).
+ * request follows [request] (`ads.android.nonPersonalized`, else `ads.nonPersonalized`).
  */
 internal class GoogleBannerHost(val request: AdRequestPolicy) : BannerHost {
     @Composable

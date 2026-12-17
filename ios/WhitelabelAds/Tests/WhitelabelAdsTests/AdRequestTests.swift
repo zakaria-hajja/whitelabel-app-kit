@@ -3,7 +3,7 @@ import XCTest
 import Shared
 @testable import WhitelabelAds
 
-/** The banner's request: `npa=1` in Google's `Extras` with `ads.nonPersonalized`, nothing otherwise. */
+/** The banner's request: `npa=1` in Google's `Extras` with iOS's non-personalized setting, nothing otherwise. */
 final class AdRequestTests: XCTestCase {
 
     private func npa(_ request: Request) -> String? {

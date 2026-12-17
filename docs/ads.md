@@ -38,7 +38,8 @@ draw the ads; none of them imports the ads SDK.
 | `ads.android.banner.<placement>` | `ca-app-pub-<16 digits>/<10 digits>` | The real AdMob banner unit for that placement on Android |
 | `ads.ios.banner.<placement>` | same | The same on iOS |
 | `ads.android.native.<placement>`, `ads.ios.native.<placement>` | same | The real AdMob **Native advanced** unit for a native placement (see "Native ads") |
-| `ads.nonPersonalized` | `false` (default) or `true` | Every ad request asks for a non-personalized ad, on both platforms (see "Non-personalized ads") |
+| `ads.nonPersonalized` | `false` (default) or `true` | Every ad request asks for a non-personalized ad, on both platforms unless a platform key overrides it (see "Non-personalized ads") |
+| `ads.android.nonPersonalized`, `ads.ios.nonPersonalized` | `false` or `true` | Optional. Overrides `ads.nonPersonalized` for that platform only (see "Non-personalized ads") |
 | `ads.ios.requestTracking` | `false` (default) or `true` | Ask for App Tracking Transparency (see below) |
 | `ads.ios.trackingMessage` | text | The ATT prompt's explanation. Required with `requestTracking=true`; must not contain `$(` or `${` |
 
@@ -115,7 +116,7 @@ root `build.gradle.kts` stays as it is. Copy the foundation's `build.gradle.kts`
 One AdMob Native advanced ad as an item in a list, drawn by the foundation's fixed template. The app
 declares the placement, says where the item goes, and themes it only through its design tokens. Every
 house rule below applies to it exactly as to a banner (same `AdsController` state, same `setHidden`,
-same ATT wait, `npa=1` with `ads.nonPersonalized`).
+same ATT wait, `npa=1` with the platform's non-personalized setting).
 
 **Declare it:**
 
@@ -277,14 +278,26 @@ try await SharedGraph.shared.adFree()?.clear()
 
 Off by default. With `ads.ios.requestTracking=true` (and the message), the prompt is shown the first
 time a banner would load: after consent is resolved, never at startup and never on launch 1. Banners
-wait for the answer. Unless the app sets `ads.nonPersonalized=true` (below), the foundation doesn't
+wait for the answer. Unless iOS's non-personalized setting is true (below), the foundation doesn't
 force non-personalized requests; whatever the user and UMP decide applies. Without the key, the app never asks and doesn't need
 `NSUserTrackingUsageDescription`.
 
 ## Non-personalized ads
 
 `ads.nonPersonalized=true` in `app.properties` makes every banner and native request carry AdMob's `npa=1`
-extra, whatever consent and ATT allow:
+extra, whatever consent and ATT allow. `ads.android.nonPersonalized` and `ads.ios.nonPersonalized` set it
+for one platform. For each platform the value is the platform key if it is set, else
+`ads.nonPersonalized`, else `false`. A value other than `true` or `false` in any of the three keys fails
+the build.
+
+```properties
+# iOS only: iOS requests carry npa=1, Android requests stay personalized by consent.
+ads.ios.nonPersonalized=true
+
+# Both platforms except Android (same result as above).
+ads.nonPersonalized=true
+ads.android.nonPersonalized=false
+```
 
 | | How the request carries it |
 |---|---|
@@ -292,7 +305,7 @@ extra, whatever consent and ATT allow:
 | iOS | `Request.register(Extras)` with `additionalParameters = ["npa": "1"]` (`GADExtras` in Objective-C) |
 
 - Default `false`: the request is the plain `AdRequest.Builder().build()` / `Request()` it was
-  before, so an app that doesn't set the key sends the same requests as before.
+  before, so an app that sets none of the keys sends the same requests as before.
 - The setting is published only for a build type where ads are on (Android's
   `foundation_ads_non_personalized`, iOS's `WL_ADS_NON_PERSONALIZED`, which the `WhitelabelAdsApp`
   template's phase copies to `WLAdsNonPersonalized` in the built Info.plist). The app's own
@@ -301,6 +314,12 @@ extra, whatever consent and ATT allow:
   still gathered (UMP's storage and measurement choices still apply), and Google still uses the
   request for frequency capping, fraud prevention and measurement. Sensitive ad categories and the
   maximum content rating are AdMob console settings, not code.
+- It doesn't stop the SDK sending data: the IP address, device and app identifiers and app and ad
+  interaction data still go to Google, and on iOS the IDFA is still read where ATT allows it
+  (`ads.ios.requestTracking=true` and the user agrees). The Google Mobile Ads SDK's own privacy
+  manifest still declares Device ID as used for tracking, whatever this switch says. How the app
+  answers the stores' tracking and data questions is the app's own decision; this switch is one input
+  to it.
 - Analytics user properties never carry health data ([firebase.md](firebase.md)), with or without
   this switch.
 

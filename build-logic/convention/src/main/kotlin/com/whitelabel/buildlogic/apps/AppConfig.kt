@@ -29,8 +29,12 @@ data class AppConfig(
     /** Native advanced unit IDs per placement, from `ads.android.native.<placement>` and `ads.ios.native.<placement>`. */
     val adsAndroidNativeUnits: Map<String, String> = emptyMap(),
     val adsIosNativeUnits: Map<String, String> = emptyMap(),
-    /** `ads.nonPersonalized`: every ad request asks for a non-personalized ad (AdMob's `npa=1`), on both platforms. */
-    val adsNonPersonalized: Boolean = false,
+    /**
+     * Whether every ad request on the platform asks for a non-personalized ad (AdMob's `npa=1`):
+     * `ads.android.nonPersonalized` / `ads.ios.nonPersonalized` if set, else `ads.nonPersonalized`, else false.
+     */
+    val adsAndroidNonPersonalized: Boolean = false,
+    val adsIosNonPersonalized: Boolean = false,
     /** `ads.ios.requestTracking`: whether iOS asks for App Tracking Transparency; needs [iosTrackingMessage]. */
     val iosRequestTracking: Boolean = false,
     val iosTrackingMessage: String? = null,

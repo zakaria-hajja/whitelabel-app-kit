@@ -25,8 +25,8 @@ enum class AdsPlatform(
 }
 
 /**
- * What every ad request carries. With [nonPersonalized] (`ads.nonPersonalized=true` in
- * app.properties) that is AdMob's `npa=1` extra, so Google serves only non-personalized ads whatever
+ * What every ad request carries. With [nonPersonalized] (the platform's `ads.<platform>.nonPersonalized`,
+ * else `ads.nonPersonalized`, in app.properties) that is AdMob's `npa=1` extra, so Google serves only non-personalized ads whatever
  * consent allows; otherwise nothing, and personalization follows consent (UMP) and ATT.
  */
 data class AdRequestPolicy(val nonPersonalized: Boolean) {
@@ -70,7 +70,7 @@ fun parseAdsUnits(value: String): Map<String, String> =
  * needs its placement of the same kind, and in a release build a placement needs its unit. In a
  * debug build a placement without a unit gets the [platform]'s test unit for its kind. With ads on, [sdkLinked] says whether
  * the platform's Google Mobile Ads piece is there; without it startup fails with [sdkMissing].
- * [nonPersonalized] is `ads.nonPersonalized` (see [AdRequestPolicy]).
+ * [nonPersonalized] is the platform's non-personalized setting (see [AdRequestPolicy]).
  */
 fun adsWiring(
     usesAds: Boolean,

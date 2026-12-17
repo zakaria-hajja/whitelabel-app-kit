@@ -159,7 +159,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                     mapOf(
                         "foundation_firebase" to firebase.modeFor.getValue(buildType),
                         "foundation_firebase_declared" to (app.firebase != ServiceMode.OFF).toString(),
-                    ) + androidAdsResValues(ads, app.adsNonPersonalized, buildType)
+                    ) + androidAdsResValues(ads, app.adsAndroidNonPersonalized, buildType)
                 ).forEach { (name, value) ->
                     variant.resValues.put(variant.makeResValueKey("string", name), ResValue(value, null))
                 }
