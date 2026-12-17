@@ -536,16 +536,38 @@ class AppConfigLoaderTest {
         assertThat(problems().single()).contains("apps/sample/app.properties: ads.ios.requestTracking")
     }
 
-    @Test
-    fun `non-personalized ads is a boolean and defaults to false`() {
-        writeApp(emptyMap())
-        assertThat(AppConfigLoader.load(appDir).adsNonPersonalized).isEqualTo(false)
+    private fun npa(overrides: Map<String, String>): Pair<Boolean, Boolean> {
+        writeApp(overrides)
+        val config = AppConfigLoader.load(appDir)
+        return config.adsAndroidNonPersonalized to config.adsIosNonPersonalized
+    }
 
-        writeApp(mapOf("ads.nonPersonalized" to "true"))
-        assertThat(AppConfigLoader.load(appDir).adsNonPersonalized).isEqualTo(true)
+    @Test
+    fun `non-personalized ads is a boolean and defaults to false on both platforms`() {
+        assertThat(npa(emptyMap())).isEqualTo(false to false)
+        assertThat(npa(mapOf("ads.nonPersonalized" to "true"))).isEqualTo(true to true)
+        assertThat(npa(mapOf("ads.nonPersonalized" to "false"))).isEqualTo(false to false)
 
         writeApp(mapOf("ads.nonPersonalized" to "yes"))
         assertThat(problems().single()).contains("apps/sample/app.properties: ads.nonPersonalized")
+    }
+
+    @Test
+    fun `a platform's non-personalized key overrides the shared one for that platform only`() {
+        assertThat(npa(mapOf("ads.ios.nonPersonalized" to "true"))).isEqualTo(false to true)
+        assertThat(npa(mapOf("ads.android.nonPersonalized" to "true"))).isEqualTo(true to false)
+        assertThat(npa(mapOf("ads.nonPersonalized" to "true", "ads.android.nonPersonalized" to "false"))).isEqualTo(false to true)
+        assertThat(npa(mapOf("ads.nonPersonalized" to "true", "ads.ios.nonPersonalized" to "false"))).isEqualTo(true to false)
+        assertThat(npa(mapOf("ads.nonPersonalized" to "false", "ads.ios.nonPersonalized" to "true"))).isEqualTo(false to true)
+    }
+
+    @Test
+    fun `an invalid platform non-personalized key fails the build`() {
+        writeApp(mapOf("ads.ios.nonPersonalized" to "yes"))
+        assertThat(problems().single()).contains("apps/sample/app.properties: ads.ios.nonPersonalized")
+
+        writeApp(mapOf("ads.android.nonPersonalized" to "1"))
+        assertThat(problems().single()).contains("apps/sample/app.properties: ads.android.nonPersonalized")
     }
 
     @Test

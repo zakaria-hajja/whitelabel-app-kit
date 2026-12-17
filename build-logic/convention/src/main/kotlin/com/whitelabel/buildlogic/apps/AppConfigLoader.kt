@@ -160,11 +160,16 @@ object AppConfigLoader {
         val adsIosUnits = units("ads.ios.banner.")
         val adsAndroidNativeUnits = units("ads.android.native.")
         val adsIosNativeUnits = units("ads.ios.native.")
-        val adsNonPersonalized = when (val raw = value("ads.nonPersonalized")) {
-            null, "false" -> false
+        // The platform key wins over the shared one; neither set means false.
+        fun optionalBoolean(key: String): Boolean? = when (val raw = value(key)) {
+            null -> null
+            "false" -> false
             "true" -> true
-            else -> { fail("ads.nonPersonalized", "'$raw' must be false or true"); false }
+            else -> { fail(key, "'$raw' must be false or true"); null }
         }
+        val adsNonPersonalized = optionalBoolean("ads.nonPersonalized") ?: false
+        val adsAndroidNonPersonalized = optionalBoolean("ads.android.nonPersonalized") ?: adsNonPersonalized
+        val adsIosNonPersonalized = optionalBoolean("ads.ios.nonPersonalized") ?: adsNonPersonalized
         val iosRequestTracking = when (val raw = value("ads.ios.requestTracking")) {
             null, "false" -> false
             "true" -> true
@@ -202,7 +207,8 @@ object AppConfigLoader {
             adsIosUnits = adsIosUnits,
             adsAndroidNativeUnits = adsAndroidNativeUnits,
             adsIosNativeUnits = adsIosNativeUnits,
-            adsNonPersonalized = adsNonPersonalized,
+            adsAndroidNonPersonalized = adsAndroidNonPersonalized,
+            adsIosNonPersonalized = adsIosNonPersonalized,
             iosRequestTracking = iosRequestTracking,
             iosTrackingMessage = iosTrackingMessage,
             signing = signing,

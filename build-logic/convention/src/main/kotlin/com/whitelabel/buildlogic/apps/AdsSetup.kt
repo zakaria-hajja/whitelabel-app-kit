@@ -131,7 +131,7 @@ fun resolvedAdmobAppId(ads: AdsSetup, appId: String?, buildType: String): String
 /**
  * The ads resources the Android shell reads for [buildType]: `foundation_ads` (`on`/`off`),
  * `foundation_ads_declared`, `foundation_ads_units` and `foundation_ads_non_personalized`
- * (`ads.nonPersonalized`, published as `true` only where ads are on, like iOS's
+ * (`ads.android.nonPersonalized` or else `ads.nonPersonalized`, published as `true` only where ads are on, like iOS's
  * `WL_ADS_NON_PERSONALIZED`).
  */
 fun androidAdsResValues(ads: AdsSetup, nonPersonalized: Boolean, buildType: String): Map<String, String> {
