@@ -113,8 +113,11 @@ verify_apk() {
     *) ads=off ;;
   esac
   case "$(prop "$props" ads.enabled)" in true|debug) ads_declared=true ;; *) ads_declared=false ;; esac
-  # ads.nonPersonalized is published as true only where ads are on in this build type.
-  npa=false; [ "$ads" = on ] && [ "$(prop "$props" ads.nonPersonalized)" = true ] && npa=true
+  # Android's non-personalized setting (ads.android.nonPersonalized, else ads.nonPersonalized) is
+  # published as true only where ads are on in this build type.
+  npa_setting=$(prop "$props" ads.android.nonPersonalized)
+  [ -n "$npa_setting" ] || npa_setting=$(prop "$props" ads.nonPersonalized)
+  npa=false; [ "$ads" = on ] && [ "$npa_setting" = true ] && npa=true
   for pair in "foundation_firebase_declared=$declared" "foundation_ads=$ads" "foundation_ads_declared=$ads_declared" "foundation_ads_non_personalized=$npa" "foundation_api_base_url=$url" "foundation_app_name=$name" "foundation_tenant=$(prop "$props" api.tenant)"; do
     grep -qxF "$pair" "$tmp/config" && ok "$app $type: $pair" \
       || bad "$app $type: expected $pair, APK has $(grep "^${pair%%=*}=" "$tmp/config" || echo 'nothing')"
